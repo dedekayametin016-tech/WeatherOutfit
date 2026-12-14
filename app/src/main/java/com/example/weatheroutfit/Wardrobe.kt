@@ -50,6 +50,10 @@ class WardrobePrefs(context: Context) {
     fun setColors(category: String, colors: Set<String>) {
         prefs.edit().putStringSet("cat_$category", colors.toSet()).apply()
     }
+    // Çıkış yapınca bütün kıyafet kayıtlarını sil
+    fun clear() {
+        prefs.edit().clear().apply()
+    }
 
     // Kullanıcı kıyafet listesini en az bir kez doldurup "Bitti" dedi mi?
     var setupDone: Boolean

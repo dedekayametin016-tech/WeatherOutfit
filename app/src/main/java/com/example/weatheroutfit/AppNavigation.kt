@@ -1,7 +1,10 @@
 package com.example.weatheroutfit
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -48,13 +51,25 @@ fun AppNavigation() {
             )
         }
         composable("home") {
+            var userName by remember { mutableStateOf(prefs.userName ?: "") }
             // Gardıroptaki parçaları oku (kategori adı -> sahip olunan renkler)
             val wardrobe = remember {
                 clothingCategories.associate { it.name to wardrobePrefs.getColors(it.name) }
             }
             WeatherScreen(
-                userName = prefs.userName ?: "",
+                userName = userName,
                 onOpenWardrobe = { navController.navigate("wardrobe") },
+                onChangeName = { newName ->
+                    prefs.userName = newName
+                    userName = newName
+                },
+                onLogout = {
+                    prefs.clear()
+                    wardrobePrefs.clear()
+                    navController.navigate("register") {
+                        popUpTo("home") { inclusive = true }
+                    }
+                },
                 wardrobe = wardrobe
             )
         }

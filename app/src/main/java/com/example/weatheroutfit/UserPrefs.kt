@@ -11,4 +11,9 @@ class UserPrefs(context: Context) {
         set(value) {
             prefs.edit().putString("user_name", value).apply()
         }
+
+    // Çıkış yapınca kayıtlı her şeyi sil
+    fun clear() {
+        prefs.edit().clear().apply()
+    }
 }

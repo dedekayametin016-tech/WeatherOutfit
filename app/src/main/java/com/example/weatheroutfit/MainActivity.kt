@@ -70,6 +70,8 @@ class MainActivity : ComponentActivity() {
 fun WeatherScreen(
     userName: String,
     onOpenWardrobe: () -> Unit,
+    onChangeName: (String) -> Unit,
+    onLogout: () -> Unit,
     wardrobe: Map<String, Set<String>>,
     viewModel: WeatherViewModel = viewModel()
 ) {
@@ -103,9 +105,10 @@ fun WeatherScreen(
                     .padding(bottom = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "Merhaba $userName 👋",
-                    fontSize = 24.sp,
+                ProfileMenu(
+                    userName = userName,
+                    onChangeName = onChangeName,
+                    onLogout = onLogout,
                     modifier = Modifier.weight(1f)
                 )
                 Button(onClick = onOpenWardrobe, colors = glassButtonColors()) {
