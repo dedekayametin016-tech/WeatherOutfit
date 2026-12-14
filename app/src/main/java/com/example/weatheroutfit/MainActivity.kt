@@ -70,9 +70,12 @@ class MainActivity : ComponentActivity() {
 fun WeatherScreen(
     userName: String,
     onOpenWardrobe: () -> Unit,
+    wardrobe: Map<String, Set<String>>,
     viewModel: WeatherViewModel = viewModel()
 ) {
     var query by remember { mutableStateOf("") }
+    // "Başka kombin öner" tuşuna kaç kez basıldı?
+    var variant by remember { mutableStateOf(0) }
     val state = viewModel.uiState
 
     // Hava durumuna göre arka plan renkleri (veri yokken varsayılan renk)
@@ -94,7 +97,6 @@ fun WeatherScreen(
                 .navigationBarsPadding()
                 .padding(16.dp)
         ) {
-            // Üstteki arama satırı
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -149,14 +151,22 @@ fun WeatherScreen(
             ) {
                 when (state) {
                     is WeatherUiState.Loading -> LoadingContent()
-                    is WeatherUiState.Success -> WeatherContent(
-                        city = state.city,
-                        temperature = "${state.weather.temperature.roundToInt()}°C",
-                        description = weatherDescription(state.weather.weatherCode),
-                        emoji = weatherEmoji(state.weather.weatherCode),
-                        outfit = outfitAdvice(state.weather),
-                        daily = state.daily
-                    )
+                    is WeatherUiState.Success -> {
+                        // Gardırobuna ve havaya göre kombin hesapla
+                        val combo = remember(state.weather, wardrobe, variant) {
+                            buildOutfit(state.weather, wardrobe, variant)
+                        }
+                        WeatherContent(
+                            city = state.city,
+                            temperature = "${state.weather.temperature.roundToInt()}°C",
+                            description = weatherDescription(state.weather.weatherCode),
+                            emoji = weatherEmoji(state.weather.weatherCode),
+                            outfit = outfitAdvice(state.weather),
+                            combo = combo,
+                            onNewCombo = { variant++ },
+                            daily = state.daily
+                        )
+                    }
                     is WeatherUiState.Error -> ErrorContent(
                         message = state.message,
                         onRetry = { viewModel.loadWeather() }
@@ -215,6 +225,8 @@ fun WeatherContent(
     description: String,
     emoji: String,
     outfit: String,
+    combo: OutfitSuggestion,
+    onNewCombo: () -> Unit,
     daily: DailyWeather
 ) {
     Column(
@@ -238,6 +250,8 @@ fun WeatherContent(
                 Text(text = outfit, fontSize = 16.sp)
             }
         }
+        Spacer(modifier = Modifier.height(16.dp))
+        ComboCard(combo = combo, onNewCombo = onNewCombo)
         Spacer(modifier = Modifier.height(16.dp))
         ForecastCard(daily = daily)
     }
@@ -339,6 +353,11 @@ fun WeatherContentPreview() {
                     description = "Yağmurlu",
                     emoji = "🌧️",
                     outfit = "Serin. Ceket ya da hırka al. Yağmur var, şemsiye al.",
+                    combo = OutfitSuggestion(
+                        text = "Siyah pantolon, üstüne kahverengi kazak, üstüne siyah ceket giyebilirsin.",
+                        notes = emptyList()
+                    ),
+                    onNewCombo = {},
                     daily = DailyWeather(
                         time = listOf("2026-12-14", "2026-12-15", "2026-12-16"),
                         maxTemps = listOf(18.0, 16.0, 14.0),

@@ -48,9 +48,14 @@ fun AppNavigation() {
             )
         }
         composable("home") {
+            // Gardıroptaki parçaları oku (kategori adı -> sahip olunan renkler)
+            val wardrobe = remember {
+                clothingCategories.associate { it.name to wardrobePrefs.getColors(it.name) }
+            }
             WeatherScreen(
                 userName = prefs.userName ?: "",
-                onOpenWardrobe = { navController.navigate("wardrobe") }
+                onOpenWardrobe = { navController.navigate("wardrobe") },
+                wardrobe = wardrobe
             )
         }
     }
