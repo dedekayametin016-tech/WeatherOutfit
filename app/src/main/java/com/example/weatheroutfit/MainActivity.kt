@@ -60,14 +60,14 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             WeatherOutfitTheme {
-                WeatherScreen()
+                AppNavigation()
             }
         }
     }
 }
 
 @Composable
-fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
+fun WeatherScreen(userName: String, viewModel: WeatherViewModel = viewModel()) {
     var query by remember { mutableStateOf("") }
     val state = viewModel.uiState
 
@@ -90,6 +90,13 @@ fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
                 .navigationBarsPadding()
                 .padding(16.dp)
         ) {
+            // Üstteki arama satırı
+            Text(
+                text = "Merhaba $userName 👋",
+                fontSize = 24.sp,
+                modifier = Modifier.padding(bottom = 12.dp)
+            )
+
             // Üstteki arama satırı
             Row(
                 modifier = Modifier.fillMaxWidth(),
