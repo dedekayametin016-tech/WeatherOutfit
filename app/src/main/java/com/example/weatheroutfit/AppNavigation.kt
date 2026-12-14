@@ -11,24 +11,47 @@ import androidx.navigation.compose.rememberNavController
 fun AppNavigation() {
     val context = LocalContext.current
     val prefs = remember { UserPrefs(context) }
+    val wardrobePrefs = remember { WardrobePrefs(context) }
     val navController = rememberNavController()
 
-    // Daha önce kayıt olduysa doğrudan ana ekrandan başla
-    val startRoute = remember { if (prefs.userName != null) "home" else "register" }
+    // Uygulama hangi ekranla açılsın?
+    val startRoute = remember {
+        when {
+            prefs.userName == null -> "register"
+            !wardrobePrefs.setupDone -> "wardrobe"
+            else -> "home"
+        }
+    }
 
     NavHost(navController = navController, startDestination = startRoute) {
         composable("register") {
             RegisterScreen(
                 onRegister = { name ->
                     prefs.userName = name
-                    navController.navigate("home") {
+                    navController.navigate("wardrobe") {
                         popUpTo("register") { inclusive = true }
                     }
                 }
             )
         }
+        composable("wardrobe") {
+            WardrobeScreen(
+                onDone = {
+                    wardrobePrefs.setupDone = true
+                    // Ana ekrandan geldiysek oraya dön, ilk kurulumdaysak ana ekrana git
+                    if (!navController.popBackStack("home", false)) {
+                        navController.navigate("home") {
+                            popUpTo("wardrobe") { inclusive = true }
+                        }
+                    }
+                }
+            )
+        }
         composable("home") {
-            WeatherScreen(userName = prefs.userName ?: "")
+            WeatherScreen(
+                userName = prefs.userName ?: "",
+                onOpenWardrobe = { navController.navigate("wardrobe") }
+            )
         }
     }
 }

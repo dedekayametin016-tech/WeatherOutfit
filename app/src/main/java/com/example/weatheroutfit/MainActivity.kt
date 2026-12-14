@@ -67,7 +67,11 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun WeatherScreen(userName: String, viewModel: WeatherViewModel = viewModel()) {
+fun WeatherScreen(
+    userName: String,
+    onOpenWardrobe: () -> Unit,
+    viewModel: WeatherViewModel = viewModel()
+) {
     var query by remember { mutableStateOf("") }
     val state = viewModel.uiState
 
@@ -91,11 +95,21 @@ fun WeatherScreen(userName: String, viewModel: WeatherViewModel = viewModel()) {
                 .padding(16.dp)
         ) {
             // Üstteki arama satırı
-            Text(
-                text = "Merhaba $userName 👋",
-                fontSize = 24.sp,
-                modifier = Modifier.padding(bottom = 12.dp)
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Merhaba $userName 👋",
+                    fontSize = 24.sp,
+                    modifier = Modifier.weight(1f)
+                )
+                Button(onClick = onOpenWardrobe, colors = glassButtonColors()) {
+                    Text(text = "Kıyafetlerim")
+                }
+            }
 
             // Üstteki arama satırı
             Row(
